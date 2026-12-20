@@ -1,0 +1,939 @@
+/* TurboReflect — Authentic UNSW Sydney Official Web Design System
+   Directly modeled on unsw.edu.au visual proportions:
+   - ~72% crisp #FFFFFF white canvas separated by 1px #E0E0E0 dividers
+   - Soft butter-cream yellow (#FFF8D6) full-width mid-page highlight band
+   - Soft pale ice-blue (#E8F4FA) interactive tool surface on white
+   - Sharp 0px architectural corners, 1px #1D2026 ranking/stat frames
+   - Solid #FFDC00 primary rectangular CTA buttons + square index badges + footer strip
+   - Crisp scientific Cobalt Blue (#0066CC) & Teal (#0D9488) data charts — ZERO ugly black chart bars! */
+
+:root {
+  --bg-page: #ffffff;
+  --bg-surface: #fff8d6;     /* UNSW official soft butter-cream yellow band */
+  --bg-ice: #e8f4fa;         /* UNSW official pale sky-blue tool surface */
+  --bg-subtle: #f8f9fa;
+  --bg-card: #ffffff;
+
+  --ink-primary: #1d2026;
+  --ink-secondary: #374151;
+  --ink-muted: #525866;
+  --ink-faint: #6b7280;
+
+  --border-hairline: #e0e0e0;
+  --border-strong: #1d2026;
+
+  /* Authentic UNSW Yellow + Crisp Scientific Chart Colors (no black bars!) */
+  --unsw-yellow: #ffdc00;
+  --unsw-yellow-hover: #f0ce00;
+  --unsw-cream: #fff8d6;
+
+  --blue: #0066cc;
+  --blue-deep: #004c99;
+  --blue-soft: #e8f4fa;
+  --indigo: #2563eb;
+  --emerald: #0d9488;
+  --emerald-soft: rgba(13, 148, 136, 0.11);
+  --rose: #e11d48;
+  --rose-soft: rgba(225, 29, 72, 0.09);
+
+  --grad-accent: linear-gradient(135deg, #0066cc 0%, #2563eb 100%);
+
+  --shadow-sm: 0 2px 8px rgba(29, 32, 38, 0.05);
+  --shadow-md: 0 10px 28px rgba(29, 32, 38, 0.07);
+  --shadow-lg: 0 18px 46px rgba(29, 32, 38, 0.09);
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* UNSW sharp architectural geometry */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+body {
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  min-height: 100vh;
+  line-height: 1.58;
+  overflow-x: clip;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.container {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ================= UNSW STATIC-FEEL WHITE HEADER BAR ================= */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.navbar-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 28px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 800;
+  font-size: 1.02rem;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 0;
+  background: var(--unsw-yellow);
+  display: grid;
+  place-items: center;
+  color: var(--ink-primary);
+}
+.brand-mark svg { width: 15px; height: 15px; }
+
+.nav-links { display: flex; align-items: center; gap: 6px; }
+.nav-links a {
+  padding: 8px 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  border-bottom: 3px solid transparent;
+  transition: border-color 0.16s, color 0.16s;
+}
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--ink-primary);
+  border-bottom-color: var(--unsw-yellow);
+}
+
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background 0.16s, color 0.16s;
+}
+.nav-pill.ghost {
+  color: var(--ink-primary);
+  background: #ffffff;
+  border: 1.5px solid var(--ink-primary);
+}
+.nav-pill.ghost:hover { background: var(--unsw-cream); }
+.nav-pill.primary {
+  background: var(--unsw-yellow);
+  color: var(--ink-primary);
+  border: 1.5px solid var(--unsw-yellow);
+}
+.nav-pill.primary:hover { background: var(--unsw-yellow-hover); }
+
+/* ================= HERO SECTION (WHITE CANVAS + SHARP UNSW YELLOW ACCENT BLOCK) ================= */
+.hero {
+  padding: 72px 0 80px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: left;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 18px;
+}
+
+.eyebrow-tag {
+  background: var(--unsw-yellow);
+  color: var(--ink-primary);
+  padding: 4px 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.hero-title {
+  font-size: clamp(2.6rem, 5.6vw, 4.4rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  color: var(--ink-primary);
+  max-width: 880px;
+  margin-bottom: 20px;
+}
+
+.hero-title .accent {
+  color: var(--ink-primary);
+  box-shadow: inset 0 -0.34em 0 var(--unsw-yellow);
+}
+
+.hero-subtitle {
+  font-size: clamp(1.04rem, 1.55vw, 1.2rem);
+  color: var(--ink-secondary);
+  max-width: 760px;
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+.hero-subtitle strong { color: var(--ink-primary); font-weight: 700; }
+
+.authors-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  font-size: 0.94rem;
+  margin-bottom: 6px;
+}
+.authors-row a {
+  color: var(--ink-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(29, 32, 38, 0.25);
+  text-underline-offset: 4px;
+}
+.authors-row a:hover { text-decoration-color: var(--unsw-yellow); text-decoration-thickness: 3px; }
+.authors-row sup { color: var(--blue); font-size: 0.72em; margin-left: 1px; }
+
+.affiliation-row { font-size: 0.82rem; color: var(--ink-faint); margin-bottom: 28px; }
+
+/* UNSW Official Sharp Rectangular Monospace CTA Buttons */
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 48px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 22px;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: background 0.16s, color 0.16s, transform 0.16s;
+}
+.btn svg { width: 15px; height: 15px; }
+
+.btn-primary {
+  background: var(--unsw-yellow);
+  color: var(--ink-primary);
+  border: 1.5px solid var(--unsw-yellow);
+}
+.btn-primary:hover {
+  background: var(--unsw-yellow-hover);
+  border-color: var(--ink-primary);
+}
+
+.btn-secondary {
+  background: #ffffff;
+  color: var(--ink-primary);
+  border: 1.5px solid var(--ink-primary);
+}
+.btn-secondary:hover {
+  background: var(--ink-primary);
+  color: #ffffff;
+}
+
+/* ================= HERO INTERACTIVE EXECUTION STAGE (UNSW ICE-BLUE FRAME) ================= */
+.stage-shell {
+  border-radius: 0;
+  background: #ffffff;
+  border: 1.5px solid var(--ink-primary);
+  box-shadow: 6px 6px 0 var(--bg-ice);
+  overflow: hidden;
+  margin-bottom: 36px;
+}
+
+.stage-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-ice);
+}
+
+.stage-title-group { display: flex; align-items: center; gap: 10px; }
+.stage-dot { width: 10px; height: 10px; background: var(--unsw-yellow); border: 1.5px solid var(--ink-primary); }
+.stage-label { font-size: 0.8rem; font-weight: 700; color: var(--ink-primary); }
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid rgba(29, 32, 38, 0.2);
+  background: #ffffff;
+}
+
+.segmented button {
+  padding: 7px 13px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  border-right: 1px solid rgba(29, 32, 38, 0.12);
+  transition: background 0.16s, color 0.16s;
+}
+.segmented button:last-child { border-right: none; }
+.segmented button:hover { color: var(--ink-primary); background: var(--unsw-cream); }
+.segmented button.active {
+  background: var(--ink-primary);
+  color: #ffffff;
+}
+
+.stage-canvas-wrap { padding: 20px 24px 12px; background: #ffffff; }
+#hero-sim-canvas { display: block; width: 100%; height: 300px; }
+
+.stage-scrubber {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 24px 14px;
+  background: #ffffff;
+  border-top: 1px solid #f0f0f0;
+}
+
+.play-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: var(--unsw-yellow);
+  border: 1.5px solid var(--ink-primary);
+  color: var(--ink-primary);
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+.play-toggle-btn:hover { background: var(--ink-primary); color: var(--unsw-yellow); }
+
+.stage-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.legend-row { display: flex; flex-wrap: wrap; gap: 16px; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; }
+.swatch { width: 10px; height: 10px; }
+
+/* ================= UNSW RANKING-STYLE KPI CARDS (1px #1D2026 BORDER ON WHITE) ================= */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+.kpi-card {
+  padding: 24px 22px;
+  background: #ffffff;
+  border: 1px solid var(--ink-primary);
+  text-align: left;
+}
+
+.kpi-card.highlight {
+  background: var(--unsw-cream);
+  border-top: 4px solid var(--unsw-yellow);
+}
+
+.kpi-value {
+  font-size: clamp(2.1rem, 3.2vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin-bottom: 8px;
+  color: var(--ink-primary);
+}
+
+.kpi-label { font-size: 0.88rem; font-weight: 700; color: var(--ink-primary); margin-bottom: 4px; }
+.kpi-sub { font-size: 0.78rem; color: var(--ink-muted); }
+
+/* ================= BAND RHYTHM: CRISP WHITE + UNSW #FFF8D6 BUTTER-YELLOW BAND ================= */
+.section {
+  padding: 96px 0;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+/* Signature UNSW mid-page soft butter-yellow band (#FFF8D6) */
+.section.tinted {
+  background: var(--unsw-cream);
+}
+
+.section-header { max-width: 760px; margin-bottom: 44px; }
+
+.section-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-primary);
+  background: var(--unsw-yellow);
+  padding: 3px 10px;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-size: clamp(1.95rem, 3.8vw, 2.95rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: var(--ink-primary);
+  margin-bottom: 14px;
+}
+
+.section-lead { font-size: 1.03rem; color: var(--ink-secondary); line-height: 1.62; }
+
+/* ================= OFFICIAL 4-MODULE OVERVIEW FIGURE CARD ================= */
+.overview-card {
+  background: #ffffff;
+  border: 1px solid var(--ink-primary);
+  margin-bottom: 28px;
+}
+
+.overview-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 22px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.zoom-btn {
+  padding: 6px 13px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--unsw-yellow);
+  border: 1px solid var(--ink-primary);
+  color: var(--ink-primary);
+}
+.zoom-btn:hover { background: var(--ink-primary); color: #ffffff; }
+
+.overview-img-wrap { padding: 22px 24px 18px; background: #ffffff; cursor: zoom-in; }
+.overview-img-wrap img { display: block; width: 100%; height: auto; }
+
+.video-wrap {
+  background: #ffffff;
+  padding: 0;
+  line-height: 0;
+}
+.video-wrap video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #181716;
+}
+
+.overview-caption {
+  padding: 14px 22px 16px;
+  border-top: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  line-height: 1.58;
+}
+.overview-caption strong { color: var(--ink-primary); }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(29, 32, 38, 0.86);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+}
+.lightbox.open { display: flex; }
+.lightbox-inner { position: relative; max-width: 1360px; width: 100%; background: #ffffff; padding: 18px; }
+.lightbox-inner img { display: block; width: 100%; height: auto; }
+.lightbox-close {
+  position: absolute;
+  top: -42px;
+  right: 0;
+  padding: 7px 14px;
+  background: var(--unsw-yellow);
+  color: var(--ink-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* ================= UNSW KEY-DATES STYLE 4-MODULE ARCHITECTURE SHOWCASE ================= */
+.story-shell {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  align-items: stretch;
+  background: #ffffff;
+  border: 1px solid var(--ink-primary);
+}
+
+.story-steps {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+}
+
+.story-step {
+  position: relative;
+  flex: 1;
+  padding: 20px 22px 20px 24px;
+  border-bottom: 1px solid var(--border-hairline);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.story-step:last-child { border-bottom: none; }
+.story-step::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: transparent;
+}
+.story-step:hover { background: var(--unsw-cream); }
+.story-step.active { background: #ffffff; }
+.story-step.active::before { background: var(--unsw-yellow); }
+
+.step-num {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  background: var(--unsw-yellow);
+  padding: 2px 7px;
+  margin-bottom: 7px;
+}
+
+.story-step h3 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 5px; color: var(--ink-primary); }
+.story-step p { font-size: 0.85rem; color: var(--ink-muted); line-height: 1.5; margin-bottom: 8px; }
+.story-step.active p { color: var(--ink-secondary); }
+
+.step-stat-pill {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 4px 9px;
+  background: var(--bg-ice);
+  color: var(--blue-deep);
+  font-size: 0.73rem;
+  font-weight: 600;
+}
+
+.story-visual-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 26px;
+  background: #ffffff;
+}
+.story-stage-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.stage-badge {
+  font-size: 0.73rem;
+  padding: 4px 10px;
+  background: var(--bg-ice);
+  color: var(--blue-deep);
+  font-weight: 600;
+}
+.story-caption {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.83rem;
+  color: var(--ink-muted);
+}
+.story-caption strong { color: var(--ink-primary); }
+
+/* ================= BENTO GRID ON UNSW #FFF8D6 BAND (WHITE SHARP CARDS + BLUE CHARTS) ================= */
+.bento-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+
+.bento-card {
+  background: #ffffff;
+  border: 1px solid var(--ink-primary);
+  padding: 28px;
+}
+
+.span-7 { grid-column: span 7; }
+.span-5 { grid-column: span 5; }
+
+.bento-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--blue); margin-bottom: 5px; }
+.bento-card h3 { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.025em; color: var(--ink-primary); margin-bottom: 4px; }
+.bento-desc { font-size: 0.88rem; color: var(--ink-muted); line-height: 1.55; }
+
+.control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 18px; }
+.chart-box { position: relative; background: #fbfcfd; border: 1px solid var(--border-hairline); padding: 16px; }
+
+.insight-banner {
+  margin-top: 14px;
+  padding: 12px 15px;
+  background: var(--bg-ice);
+  border-left: 4px solid var(--blue);
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+.insight-banner strong { color: var(--ink-primary); }
+
+/* Equal-width Segmented Picker for discrete δ stops */
+.delta-picker-wrap { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 16px; }
+.delta-slider-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.84rem; }
+
+.delta-value-pill {
+  padding: 4px 10px;
+  background: var(--unsw-yellow);
+  color: var(--ink-primary);
+  font-weight: 700;
+  font-size: 0.77rem;
+  white-space: nowrap;
+}
+
+.delta-segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 3px;
+  background: #f1f3f5;
+  border: 1px solid rgba(29, 32, 38, 0.2);
+}
+
+.delta-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 5);
+  height: calc(100% - 6px);
+  background: var(--blue);
+  transition: transform 0.22s var(--ease-apple);
+  pointer-events: none;
+}
+
+.delta-segmented button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 4px;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+.delta-segmented button span { font-size: 0.84rem; font-weight: 700; }
+.delta-segmented button small { font-size: 0.67rem; color: var(--ink-faint); margin-top: 1px; }
+.delta-segmented button:hover { color: var(--ink-primary); }
+.delta-segmented button.active { color: #ffffff; }
+.delta-segmented button.active small { color: #dbeafe; }
+
+input[type="range"].apple-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  background: #e2e8f0;
+  outline: none;
+}
+input[type="range"].apple-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--unsw-yellow);
+  border: 2px solid var(--ink-primary);
+  cursor: pointer;
+}
+
+.pd-point-hit { cursor: pointer; }
+
+.pd-metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.mini-stat { padding: 11px 13px; background: var(--bg-subtle); border: 1px solid var(--border-hairline); }
+.mini-stat .k { font-size: 0.69rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+.mini-stat .v { font-size: 1.04rem; font-weight: 700; margin-top: 2px; color: var(--ink-primary); }
+
+/* FP8 Slot Matrix — Crisp Cobalt Blue (NOT black!) */
+.vram-list { display: flex; flex-direction: column; gap: 18px; margin-top: 14px; }
+.vram-row-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 0.84rem; }
+.slot-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+.slot { width: 18px; height: 18px; background: #e5e7eb; border: 1px solid rgba(29, 32, 38, 0.06); transition: background 0.25s; }
+.slot.filled-bf16 { background: #94a3b8; border-color: #64748b; }
+.slot.filled-fp8 { background: var(--blue); border-color: var(--blue-deep); }
+
+/* Stage Attribution — Clean Scientific Blue/Teal/Coral */
+.attr-list { display: flex; flex-direction: column; gap: 20px; margin-top: 16px; }
+.attr-model-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.86rem; }
+.attr-badge { font-size: 0.73rem; font-weight: 700; padding: 3px 9px; background: var(--emerald-soft); color: var(--emerald); }
+.stacked-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.stacked-bar-lbl { width: 48px; font-size: 0.74rem; color: var(--ink-muted); }
+.stacked-track { flex: 1; height: 16px; background: #e5e7eb; overflow: hidden; display: flex; }
+.seg-gen { background: #64748b; }
+.seg-fb-bad { background: #e11d48; }
+.seg-ref-bad { background: #fb7185; }
+.seg-fb-tr { background: #0066cc; }
+.seg-ref-tr { background: #0d9488; }
+.stacked-val { width: 60px; text-align: right; font-size: 0.76rem; color: var(--ink-secondary); }
+
+/* ================= BENCHMARK ARENA ================= */
+.bench-panel {
+  background: #ffffff;
+  border: 1px solid var(--ink-primary);
+  padding: 30px;
+}
+
+.bench-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.bench-tab {
+  padding: 9px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  background: #ffffff;
+  border: 1.5px solid var(--ink-primary);
+  transition: background 0.16s, color 0.16s;
+}
+.bench-tab:hover { background: var(--unsw-cream); }
+.bench-tab.active {
+  background: var(--unsw-yellow);
+  color: var(--ink-primary);
+  border-color: var(--ink-primary);
+}
+
+.bench-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.bench-meta h3 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+.bench-meta p { font-size: 0.88rem; color: var(--ink-muted); max-width: 720px; }
+
+/* Micro-animations */
+@keyframes flowDash { to { stroke-dashoffset: -28; } }
+@keyframes softPulse { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+@keyframes tokenSlide {
+  0% { transform: translateX(0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(202px); opacity: 0; }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.svg-flow { stroke-dasharray: 6 6; animation: flowDash 1.4s linear infinite; }
+.svg-pulse { animation: softPulse 2.2s ease-in-out infinite; }
+.svg-nixl-dot { animation: tokenSlide 2.6s ease-in-out infinite; }
+
+/* Throughput visual metaphor — Crisp Cobalt Blue tiles on UNSW Ice-Blue stage! */
+.throughput-stage {
+  background: var(--bg-ice);
+  border: 1px solid rgba(0, 102, 204, 0.22);
+  padding: 20px 22px;
+  margin-bottom: 22px;
+}
+.tp-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 16px; }
+.tp-title { font-size: 0.92rem; font-weight: 700; color: var(--ink-primary); }
+.tp-sub { font-size: 0.78rem; color: var(--ink-muted); }
+.tp-lanes { display: flex; flex-direction: column; gap: 12px; }
+.tp-lane { display: grid; grid-template-columns: 118px 1fr 78px; align-items: center; gap: 14px; }
+.tp-name { font-size: 0.82rem; font-weight: 600; color: var(--ink-muted); }
+.tp-name.tr { color: var(--blue-deep); font-weight: 700; }
+.tp-blocks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tp-unit { height: 24px; width: 34px; background: #cbd5e1; animation: popIn 0.35s var(--ease-apple) both; }
+.tp-unit.pp { background: #94a3b8; }
+.tp-unit.tr { background: var(--blue); }
+.tp-unit.partial { opacity: 0.65; }
+.tp-mult { text-align: right; font-size: 0.88rem; font-weight: 700; color: var(--ink-muted); }
+.tp-mult.tr { color: var(--ink-primary); font-size: 0.96rem; background: var(--unsw-yellow); padding: 2px 8px; justify-self: end; }
+
+.model-cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+.model-card {
+  padding: 20px 22px;
+  background: #ffffff;
+  border: 1px solid var(--border-hairline);
+  border-top: 3px solid var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.model-card:hover { border-top-color: var(--unsw-yellow); }
+.mc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.mc-name { font-size: 1.02rem; font-weight: 800; color: var(--ink-primary); }
+.mc-arch { font-size: 0.76rem; color: var(--ink-faint); margin-top: 2px; }
+.mc-hero-num {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--blue);
+}
+.mc-hero-lbl { font-size: 0.7rem; color: var(--ink-faint); text-align: right; margin-top: 4px; }
+.mc-splits { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.mc-chip { padding: 10px 12px; background: var(--bg-subtle); border: 1px solid var(--border-hairline); }
+.mc-chip-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; margin-bottom: 4px; }
+.mc-chip-ctx { color: var(--ink-muted); font-weight: 700; }
+.mc-chip-gain { color: var(--emerald); font-weight: 700; }
+.mc-chip-cost { font-size: 0.78rem; color: var(--ink-secondary); }
+.mc-chip-cost strong { color: var(--ink-primary); }
+
+.raw-details { border: 1px solid var(--border-hairline); background: var(--bg-subtle); overflow: hidden; }
+.raw-details summary { padding: 13px 18px; font-size: 0.8rem; font-weight: 700; color: var(--ink-primary); cursor: pointer; user-select: none; }
+.raw-details summary:hover { background: var(--unsw-cream); }
+
+/* ================= QUALITY PARITY CARDS ================= */
+.parity-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.parity-card { padding: 24px; background: #ffffff; border: 1px solid var(--ink-primary); }
+.parity-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.parity-title { font-size: 1rem; font-weight: 800; color: var(--ink-primary); }
+.parity-pill { padding: 3px 9px; font-size: 0.71rem; font-weight: 700; background: var(--unsw-yellow); color: var(--ink-primary); }
+.parity-items { display: flex; flex-direction: column; gap: 14px; }
+.parity-row-top { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px; }
+.parity-track { position: relative; height: 10px; background: #e5e7eb; }
+.parity-bar-bf16 { position: absolute; top: 0; left: 0; height: 5px; background: #94a3b8; }
+.parity-bar-fp8 { position: absolute; bottom: 0; left: 0; height: 5px; background: var(--blue); }
+
+.table-scroll { overflow-x: auto; }
+table.precision-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+table.precision-table th {
+  text-align: left;
+  padding: 14px 18px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  border-bottom: 1.5px solid var(--ink-primary);
+  background: var(--bg-subtle);
+}
+table.precision-table td { padding: 13px 18px; border-bottom: 1px solid var(--border-hairline); color: var(--ink-secondary); }
+table.precision-table tr:last-child td { border-bottom: none; }
+table.precision-table td.strong { color: var(--ink-primary); font-weight: 600; }
+
+/* ================= QUICKSTART & BIBTEX ================= */
+.dual-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px; }
+.code-card { background: #ffffff; border: 1px solid var(--ink-primary); overflow: hidden; display: flex; flex-direction: column; }
+.code-head { display: flex; justify-content: space-between; align-items: center; padding: 13px 18px; border-bottom: 1px solid var(--border-hairline); background: var(--bg-subtle); font-size: 0.8rem; font-weight: 600; color: var(--ink-primary); }
+.copy-btn { padding: 5px 12px; font-size: 0.75rem; font-weight: 700; background: var(--unsw-yellow); border: 1px solid var(--ink-primary); color: var(--ink-primary); }
+.copy-btn:hover { background: var(--ink-primary); color: #ffffff; }
+.copy-btn.copied { background: var(--emerald); border-color: var(--emerald); color: #ffffff; }
+pre.code-body { padding: 20px; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.72; color: #1d2026; background: #fbfcfd; overflow-x: auto; flex: 1; }
+.tok-comment { color: #6b7280; }
+.tok-cmd { color: #0066cc; font-weight: 700; }
+.tok-flag { color: #0d9488; }
+
+.reveal { opacity: 1; transform: none; }
+
+/* ================= AUTHENTIC UNSW TWO-TIER FOOTER (DARK CHARCOAL + FULL-BLEED #FFDC00 STRIP) ================= */
+footer {
+  background: #1e1e1e;
+  color: #d1d5db;
+  font-size: 0.85rem;
+  border-top: none;
+  padding: 0;
+}
+
+.footer-inner {
+  padding: 44px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+footer strong { color: #ffffff !important; }
+.footer-links { display: flex; gap: 22px; }
+.footer-links a { color: #e5e7eb; font-family: var(--font-mono); font-size: 0.8rem; }
+.footer-links a:hover { color: var(--unsw-yellow); text-decoration: underline; }
+
+footer::after {
+  content: "UNSW SYDNEY · ARTIFICER AI LAB · TURBOREFLECT (ARXIV:2612.27680)";
+  display: block;
+  width: 100%;
+  padding: 16px 28px;
+  background: var(--unsw-yellow);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .story-shell { grid-template-columns: 1fr; }
+  .story-steps { border-right: none; border-bottom: 1px solid var(--border-hairline); }
+  .span-7, .span-5 { grid-column: span 12; }
+  .dual-grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+}
+@media (max-width: 900px) {
+  .model-cards-grid { grid-template-columns: 1fr; }
+  .parity-grid { grid-template-columns: 1fr; }
+  .tp-lane { grid-template-columns: 94px 1fr 64px; }
+}
+@media (max-width: 600px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .hero { padding-top: 48px; }
+  .pd-metrics-row { grid-template-columns: 1fr; }
+}

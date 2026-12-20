@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TurboReflect: Infrastructure Optimization for Efficient Agentic Reflection</title>
+  <meta name="description" content="TurboReflect reuses context across reflection stages. On offline batches, it reduces cost by up to 3.1× and decode latency by up to 5.2× relative to vLLM." />
+  <meta property="og:title" content="TurboReflect: Infrastructure Optimization for Efficient Agentic Reflection" />
+  <meta property="og:description" content="TurboReflect reuses 99–100% of the shared prefix on text tasks. Compared with vLLM, it reduces cost by up to 3.1× and decode latency by up to 5.2×." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ffdc00'/%3E%3Cpath d='M36 12L18 35h13l-3 17 18-23H33l3-17z' fill='%231d2026'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
+</head>
+<body>
+  <!-- Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <a href="#top" class="nav-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13.5 2L4.5 13.5h6.5L9.5 22l9-11.5H12L13.5 2z" />
+          </svg>
+        </span>
+        <span>TurboReflect</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#story">Architecture</a>
+        <a href="#mechanics">Measurements</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#quality">Quality</a>
+        <a href="#quickstart">Quick start</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://arxiv.org/abs/2612.27680" target="_blank" rel="noopener noreferrer" class="nav-pill ghost">arXiv</a>
+        <a href="https://github.com/Artificer-AI-Lab/TurboReflect" target="_blank" rel="noopener noreferrer" class="nav-pill primary">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ==================== HERO ==================== -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-tag mono">arXiv:2612.27680</span>
+          <span style="opacity:.35">·</span>
+          <span>Built on vLLM v0.26.0</span>
+        </div>
+
+        <h1 class="hero-title">
+          Efficient inference for<br /><span class="accent">agentic reflection</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Generation, feedback, and refinement share most of their context.
+          <strong>TurboReflect</strong> runs the stages as <strong>one program</strong> so later stages can reuse the KV cache. On offline batches, we reduce cost by up to <strong>3.1×</strong> and decode latency by up to <strong>5.2×</strong> relative to vLLM.
+        </p>
+
+        <div class="authors-row">
+          <a href="https://github.com/Ruixuan-An" target="_blank" rel="noopener noreferrer">Ruixuan An<sup>*</sup></a>
+          <a href="https://steve-zeyu-zhang.github.io/" target="_blank" rel="noopener noreferrer">Zeyu Zhang<sup>*†</sup></a>
+          <a href="https://github.com/TangXinxin-899" target="_blank" rel="noopener noreferrer">Xinxin Tang</a>
+          <a href="https://donggong1.github.io/" target="_blank" rel="noopener noreferrer">Dong Gong<sup>‡</sup></a>
+        </div>
+        <div class="affiliation-row">
+          Artificer AI Lab, University of New South Wales (UNSW Sydney) &nbsp;·&nbsp; *Equal contribution &nbsp;†Project lead &nbsp;‡Corresponding author
+        </div>
+
+        <div class="hero-ctas">
+          <a href="https://arxiv.org/abs/2612.27680" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Read the paper
+          </a>
+          <a href="https://github.com/Artificer-AI-Lab/TurboReflect" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.94c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.15v3.19c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+            Code on GitHub
+          </a>
+          <a href="#story" class="btn btn-secondary">
+            System design ↓
+          </a>
+          <a href="#cite" class="btn btn-secondary">
+            BibTeX
+          </a>
+        </div>
+
+        <!-- Illustrative execution timeline -->
+        <div class="stage-shell">
+          <div class="stage-topbar">
+            <div class="stage-title-group">
+              <span class="stage-dot" aria-hidden="true"></span>
+              <span class="stage-label mono">Illustrative execution timeline</span>
+            </div>
+            <div class="segmented" id="hero-scenario-tabs" role="tablist" aria-label="Timeline workload">
+              <button class="active" data-scenario="text128k" role="tab">128k text · 3 stages</button>
+              <button data-scenario="multiround" role="tab">3 rounds (6.06×)</button>
+              <button data-scenario="video240k" role="tab">240k video</button>
+            </div>
+          </div>
+
+          <div class="stage-canvas-wrap">
+            <canvas id="hero-sim-canvas"></canvas>
+          </div>
+
+          <div class="stage-scrubber">
+            <button class="play-toggle-btn" id="hero-play-btn" aria-label="Play or pause timeline">❚❚</button>
+            <input type="range" min="0" max="1000" value="0" class="apple-range" id="hero-scrub-range" aria-label="Scrub execution timeline" />
+            <span class="mono" id="hero-scrub-pct" style="font-size:.76rem;color:var(--ink-muted);width:44px;text-align:right;">0%</span>
+          </div>
+
+          <div class="stage-footer">
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch" style="background:#e11d48"></span>Repeated prefill (vLLM)</span>
+              <span class="legend-item"><span class="swatch" style="background:#059669"></span>FP8 KV reuse (99–100% on text)</span>
+              <span class="legend-item"><span class="swatch" style="background:#0071e3"></span>Adaptive drafting</span>
+              <span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>vLLM prefill and decode</span>
+            </div>
+            <span class="mono" style="color:var(--ink-faint);">H200 · 128k text pairs colocated cost with P/D latency</span>
+          </div>
+        </div>
+
+        <!-- Main results -->
+        <div class="kpi-grid reveal">
+          <div class="kpi-card highlight">
+            <div class="kpi-value mono">3.1×</div>
+            <div class="kpi-label">Cost reduction vs vLLM</div>
+            <div class="kpi-sub">Up to 6.06× over 3 rounds</div>
+          </div>
+          <div class="kpi-card highlight">
+            <div class="kpi-value mono">5.2×</div>
+            <div class="kpi-label">Decode speedup vs vLLM</div>
+            <div class="kpi-sub">P/D lowers p99 from 3,079 to 146 ms/tok</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value mono">2.7×</div>
+            <div class="kpi-label">Cost reduction vs vLLM++</div>
+            <div class="kpi-sub">vLLM++ uses drafting, FP8 and P/D</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value mono">99–100%</div>
+            <div class="kpi-label">Prefix reuse in later stages</div>
+            <div class="kpi-sub">Colocated vLLM++ reuses 6–39%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- System design -->
+    <section class="section" id="story">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">System design</span>
+          <h2 class="section-title">Reusing context and generated text</h2>
+          <p class="section-lead">
+            Each stage appends its output to the next prompt. TurboReflect reuses that prefix during prefill. When a refinement copies text from an earlier answer, SuffixDecoding can draft the repeated spans.
+          </p>
+        </div>
+
+        <!-- 60-second overview video -->
+        <figure class="overview-card video-card" id="video">
+          <div class="overview-bar">
+            <span class="mono" style="font-size:.78rem;font-weight:700;color:var(--ink-primary);">Video · 60-second overview (with English narration)</span>
+            <a class="zoom-btn mono" href="./assets/turboreflect-teaser.mp4" download="TurboReflect-60s-Overview.mp4">↓ Download MP4</a>
+          </div>
+          <div class="video-wrap">
+            <video src="./assets/turboreflect-teaser.mp4" poster="./assets/video-poster.png" controls playsinline preload="metadata"></video>
+          </div>
+        </figure>
+
+        <!-- System overview -->
+        <figure class="overview-card">
+          <div class="overview-bar">
+            <span class="mono" style="font-size:.78rem;font-weight:600;color:var(--ink-secondary);">Figure 2 · vLLM and TurboReflect</span>
+            <button class="zoom-btn mono" id="overview-zoom-btn" type="button">⤢ Enlarge</button>
+          </div>
+          <div class="overview-img-wrap" id="overview-img-trigger" title="View at full resolution">
+            <img src="./assets/overview.png" alt="vLLM runs each stage as a separate request. TurboReflect retains the KV cache, schedules stages near their context, and sets draft lengths for the deployed KV precision." />
+          </div>
+          <figcaption class="overview-caption">
+            <strong>One reflection program on vLLM (top) and TurboReflect (bottom).</strong> Standard inference techniques appear in <span style="color:var(--ink-primary);font-weight:600;">black</span> and the extensions for reflection in <span style="color:var(--blue);font-weight:600;">blue</span>.
+          </figcaption>
+        </figure>
+
+        <!-- Components in Figure 2 order -->
+        <div class="story-shell">
+          <div class="story-steps" id="story-steps">
+            <article class="story-step active" data-step="0">
+              <div class="step-num mono">01 · KV cache quantization</div>
+              <h3>More contexts per GPU</h3>
+              <p>
+                Writing the KV cache in FP8 halves the size of each entry. At 128k, each H200 holds more sequences (GLM 9→19, Qwen3-14B 4→9, Qwen3.8-27B 6→11).
+              </p>
+              <span class="step-stat-pill mono">1.83–2.25× as many 128k sequences</span>
+            </article>
+
+            <article class="story-step" data-step="1">
+              <div class="step-num mono">02 · Program-level context reuse</div>
+              <h3>Resuming from the previous stage</h3>
+              <p>
+                The scheduler holds KV blocks and GDN/Mamba boundary states between stages. It gives held blocks priority over new requests (<span class="mono">running &gt; held &gt; new</span>), so the next stage prefills only the <span class="mono">ℓ</span> new tokens.
+              </p>
+              <span class="step-stat-pill mono">99–100% reuse · 0 recomputed tokens · &lt;1 ms wait</span>
+            </article>
+
+            <article class="story-step" data-step="2">
+              <div class="step-num mono">03 · Locality-aware P/D disaggregation</div>
+              <h3>Where to prefill new tokens</h3>
+              <p>
+                With separate prefill and decode (P/D) instances, later stages normally prefill on the decode instance that holds their context. A relative decode-latency budget <span class="mono">δ</span> limits how much this work can slow decoding.
+              </p>
+              <span class="step-stat-pill mono">85–97% local · 1.08–1.18× cost range across splits</span>
+            </article>
+
+            <article class="story-step" data-step="3">
+              <div class="step-num mono">04 · Adaptive draft length</div>
+              <h3>How many draft tokens to verify</h3>
+              <p>
+                We measure attention time <span class="mono">A_B(n)</span> and switching cost <span class="mono">s_B</span> once per deployment (5–21 GPU-min). For each request, we shorten the SuffixDecoding draft to maximize the estimated time saved.
+              </p>
+              <span class="step-stat-pill mono">Tested on H200, B200, and PRO 6000</span>
+            </article>
+          </div>
+
+          <div class="story-visual-wrap">
+            <div class="story-stage-header">
+              <span class="mono" id="story-stage-title" style="font-size:.86rem;font-weight:600;color:var(--ink-primary);">01 · KV cache capacity</span>
+              <span class="stage-badge mono" id="story-stage-badge">BF16 vs FP8</span>
+            </div>
+            <svg id="story-svg" viewBox="0 0 560 340" style="width:100%;height:auto;display:block;margin:auto 0;"></svg>
+            <div class="story-caption" id="story-caption">
+              <span><strong>KV precision</strong> also affects verification time. We measure it separately for BF16 and FP8.</span>
+              <span class="mono" style="color:var(--blue);white-space:nowrap;">Select 01–04</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Enlarged overview -->
+    <div class="lightbox" id="overview-lightbox" aria-hidden="true">
+      <div class="lightbox-inner">
+        <button class="lightbox-close mono" id="overview-lightbox-close" type="button">✕ Close (Esc)</button>
+        <img src="./assets/overview.png" alt="TurboReflect system overview at full resolution" />
+      </div>
+    </div>
+
+    <!-- Component measurements -->
+    <section class="section tinted" id="mechanics">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">Component measurements</span>
+          <h2 class="section-title">Prefill and decoding costs</h2>
+          <p class="section-lead">
+            We isolate the effects of KV precision and stage placement on H200. The end-to-end evaluation also includes B200.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Verification time -->
+          <div class="bento-card span-7 reveal">
+            <div class="bento-tag mono">verify_cost_128k.csv · Adaptive draft length</div>
+            <h3>Verification time by KV precision</h3>
+            <p class="bento-desc">At 128k on H200, <span class="mono">A_B(n) / A_B(1)</span> compares attention time for n query rows with that for one row at batch size B.</p>
+
+            <div class="control-row">
+              <div class="segmented" id="verify-model-tabs">
+                <button class="active" data-model="glm">GLM-4.7-Flash (MLA)</button>
+                <button data-model="q14">Qwen3-14B (FA3)</button>
+                <button data-model="q38">Qwen3.8-27B (GDN)</button>
+              </div>
+              <div class="segmented" id="verify-kv-tabs">
+                <button class="active" data-kv="both">BF16 vs FP8</button>
+                <button data-kv="fp8">FP8</button>
+                <button data-kv="bf16">BF16</button>
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <svg id="verify-svg" viewBox="0 0 620 265" style="width:100%;height:auto;display:block;"></svg>
+            </div>
+
+            <div class="insight-banner" id="verify-insight"></div>
+          </div>
+
+          <!-- Resident sequences -->
+          <div class="bento-card span-5 reveal">
+            <div class="bento-tag mono">e3b_summary.json · KV quantization</div>
+            <h3>About 2× as many 128k contexts</h3>
+            <p class="bento-desc">Each filled slot represents one 128k sequence on a single H200. Compare BF16 and FP8 KV caches.</p>
+
+            <div class="control-row">
+              <div class="segmented" id="vram-precision-toggle">
+                <button data-prec="bf16">BF16 KV</button>
+                <button class="active" data-prec="fp8">FP8 KV</button>
+              </div>
+            </div>
+
+            <div class="vram-list" id="vram-list"></div>
+
+            <div class="insight-banner" id="vram-insight" style="margin-top:18px;"></div>
+          </div>
+
+          <!-- Decode latency budget -->
+          <div class="bento-card span-7 reveal">
+            <div class="bento-tag mono">pd_delta_128k.csv · Locality-aware P/D</div>
+            <h3>Makespan and decode latency</h3>
+            <p class="bento-desc">A larger budget <span class="mono">δ</span> allows more prefill on decode instances. We vary δ at 128k with a fixed 2P2D split on 4×H200.</p>
+
+            <div class="control-row" style="margin-bottom:8px;">
+              <div class="segmented" id="pd-model-tabs">
+                <button class="active" data-model="q14">Qwen3-14B</button>
+                <button data-model="q38">Qwen3.8-27B</button>
+                <button data-model="glm">GLM-4.7-Flash</button>
+              </div>
+            </div>
+
+            <div class="delta-picker-wrap">
+              <div class="delta-slider-head">
+                <span style="color:var(--ink-secondary);">Budget <strong class="mono" style="color:var(--ink-primary);">δ</strong> <span style="color:var(--ink-faint);font-size:.78rem;">(select a value or point)</span></span>
+                <span class="delta-value-pill mono" id="delta-readout">δ = 1.0 (default)</span>
+              </div>
+              <div class="delta-segmented" id="delta-segmented" role="tablist" aria-label="Relative decode latency budget delta">
+                <span class="delta-thumb" id="delta-thumb" aria-hidden="true"></span>
+                <button data-idx="0" role="tab"><span class="mono">0.1</span><small>Lowest</small></button>
+                <button data-idx="1" role="tab"><span class="mono">0.25</span><small>Low</small></button>
+                <button data-idx="2" role="tab"><span class="mono">0.5</span><small>Medium</small></button>
+                <button class="active" data-idx="3" role="tab"><span class="mono">1.0</span><small>Default</small></button>
+                <button data-idx="4" role="tab"><span class="mono">∞</span><small>No limit</small></button>
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <svg id="pd-svg" viewBox="0 0 620 235" style="width:100%;height:auto;display:block;"></svg>
+            </div>
+
+            <div class="pd-metrics-row" id="pd-metrics-row"></div>
+            <div class="insight-banner" id="pd-note"></div>
+          </div>
+
+          <!-- GPU time by stage -->
+          <div class="bento-card span-5 reveal">
+            <div class="bento-tag mono">stage_attribution_128k.csv · GPU time</div>
+            <h3>3 stages in 1.19× the GPU time</h3>
+            <p class="bento-desc">The bars show GPU busy time on H200 at 128k. Gray denotes generation alone. On Qwen3-14B, the relative overhead of the two later stages falls by about 10×.</p>
+
+            <div class="attr-list" id="attr-list"></div>
+
+            <div class="insight-banner" style="margin-top:20px;">
+              On <strong>Qwen3-14B (128k)</strong>, feedback and refinement take twice as long as generation on vLLM (<strong>+204%</strong>) and about a fifth as long on TurboReflect (<strong>+19%</strong>).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- End-to-end evaluation -->
+    <section class="section" id="benchmarks">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">End-to-end evaluation · LongBench-Internal</span>
+          <h2 class="section-title">Up to 6× lower cost than vLLM over three rounds</h2>
+          <p class="section-lead">
+            We compare TurboReflect with vLLM and vLLM++ on 4×H200 (BF16) across latent (MLA), grouped-query (GQA), and hybrid attention (GQA + Gated DeltaNet). We run 1T Kimi-K2.6 on 4×B200 (TP4, NVFP4 weights).
+          </p>
+        </div>
+
+        <div class="bench-panel">
+          <div class="bench-tabs" id="bench-tabs" role="tablist">
+            <button class="bench-tab active" data-bench="colocated" role="tab">Colocated (H200, 1T on B200)</button>
+            <button class="bench-tab" data-bench="disaggregated" role="tab">P/D (2P2D)</button>
+            <button class="bench-tab" data-bench="multiround" role="tab">3 rounds (6.06×)</button>
+            <button class="bench-tab" data-bench="video" role="tab">Video editing (240k)</button>
+          </div>
+
+          <div class="bench-meta">
+            <div>
+              <h3 id="bench-title"></h3>
+              <p id="bench-subtitle"></p>
+            </div>
+          </div>
+
+          <!-- Relative work per GPU dollar -->
+          <div class="throughput-stage" id="throughput-stage"></div>
+
+          <!-- Per-model results -->
+          <div class="model-cards-grid" id="bench-cards"></div>
+
+          <!-- Cost table -->
+          <details class="raw-details">
+            <summary class="mono">Blended cost ($/1M tokens)</summary>
+            <div class="table-scroll" id="bench-raw-table"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quality evaluation -->
+    <section class="section tinted" id="quality">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">Task quality</span>
+          <h2 class="section-title">Task scores with BF16 and FP8 KV</h2>
+          <p class="section-lead">
+            Shortening drafts preserves the target sampling distribution. Changing KV precision can affect individual results. With greedy decoding, refined scores on LongBench-v2 rise for two models and fall for one.
+          </p>
+        </div>
+
+        <div class="parity-grid" id="parity-grid"></div>
+
+        <details class="raw-details" style="margin-top:18px;background:#ffffff;">
+          <summary class="mono">Initial and refined scores with paired p-values (BF16 vs FP8, greedy)</summary>
+          <div class="table-scroll">
+            <table class="precision-table">
+              <thead>
+                <tr>
+                  <th>Benchmark</th>
+                  <th>Model</th>
+                  <th>Initial (BF16 → FP8)</th>
+                  <th>Refined (BF16 → FP8)</th>
+                  <th>Paired p (initial / refined)</th>
+                </tr>
+              </thead>
+              <tbody id="quality-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Quick start and citation -->
+    <section class="section" id="quickstart">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">Open source · vLLM v0.26.0</span>
+          <h2 class="section-title">Running TurboReflect</h2>
+          <p class="section-lead">
+            To add a model that vLLM serves, supply a YAML configuration and calibrate once per deployment. This requires no retraining or changes to C++ or CUDA code.
+          </p>
+        </div>
+
+        <div class="dual-grid reveal" id="cite">
+          <div class="code-card">
+            <div class="code-head">
+              <span class="mono">quickstart.sh · 1× GPU (≥48 GB)</span>
+              <button class="copy-btn mono" data-copy-target="quickstart-code">Copy</button>
+            </div>
+            <pre class="code-body" id="quickstart-code"><span class="tok-comment"># 1. Clone TurboReflect (vLLM v0.26.0)</span>
+<span class="tok-cmd">git clone</span> https://github.com/Artificer-AI-Lab/TurboReflect.git
+<span class="tok-cmd">cd</span> TurboReflect
+
+<span class="tok-comment"># 2. After setup (see README), calibrate and run</span>
+<span class="tok-comment">#    3-stage reflection on 8 LongBench-v2 tasks.</span>
+<span class="tok-cmd">bash</span> turboreflect/examples/quickstart.sh
+
+<span class="tok-comment"># 3. Alternatively, use the model configuration directly.</span>
+<span class="tok-cmd">python</span> <span class="tok-flag">-m</span> turboreflect calibrate <span class="tok-flag">--config</span> turboreflect/configs/qwen3-14b.yaml
+<span class="tok-cmd">python</span> <span class="tok-flag">-m</span> turboreflect run       <span class="tok-flag">--config</span> turboreflect/configs/qwen3-14b.yaml</pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span class="mono">BibTeX · arXiv:2612.27680</span>
+              <button class="copy-btn mono" data-copy-target="bibtex-code">Copy BibTeX</button>
+            </div>
+            <pre class="code-body" id="bibtex-code">@article{an2026turboreflect,
+  title   = {TurboReflect: Infrastructure Optimization for Efficient Agentic Reflection},
+  author  = {An, Ruixuan and Zhang, Zeyu and Tang, Xinxin and Gong, Dong},
+  journal = {arXiv preprint arXiv:2612.27680},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.27680}
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:var(--ink-primary);">TurboReflect</strong> · Artificer AI Lab, UNSW Sydney
+      </div>
+      <div class="footer-links">
+        <a href="https://arxiv.org/abs/2612.27680" target="_blank" rel="noopener noreferrer">arXiv:2612.27680</a>
+        <a href="https://github.com/Artificer-AI-Lab/TurboReflect" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/Artificer-AI-Lab" target="_blank" rel="noopener noreferrer">Artificer AI Lab</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js?v=8"></script>
+</body>
+</html>
