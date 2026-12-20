@@ -8,7 +8,7 @@ This is the repository accompanying the paper:
 >
 > \*Equal contribution. †Project lead. ‡Corresponding author.
 >
-> #### [Paper]() | [Website]()
+> #### [Paper](https://arxiv.org/abs/2612.27680) | [Website](https://artificer-ai-lab.github.io/TurboReflect/)
 
 
 ## Overview
